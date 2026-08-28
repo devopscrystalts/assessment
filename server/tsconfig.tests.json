@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    /* Match how vitest resolves, not how the production build emits: tests are
+       run by vitest and never emitted, so `module: nodenext` (which the build
+       needs) would demand `.js` extensions no test file has. */
+    "module": "ESNext",
+    "moduleResolution": "bundler"
+  },
+  "include": ["../shared/src/**/*.ts", "../crystal-shim/**/*.ts", "src/**/*.ts"],
+  "exclude": []
+}

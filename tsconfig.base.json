@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2023",
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+
+    /* Strictness. Non-negotiable on a schema this size. */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "useUnknownInCatchVariables": true,
+
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": ["shared/src/*"],
+      "@shared": ["shared/src/index.ts"],
+      /* The crystal-shim stands in for the platform packages during standalone
+         development. At integration these three mappings are deleted and the
+         real @crystal/* packages resolve from node_modules instead — no source
+         file changes. See crystal-shim/README.md. */
+      "@crystal/auth/server": ["crystal-shim/auth/server.ts"],
+      "@crystal/auth/react": ["crystal-shim/auth/react.tsx"],
+      "@crystal/db": ["crystal-shim/db/index.ts"],
+      "@crystal/ui": ["crystal-shim/ui/index.tsx"],
+      "@crystal/ui/styles.css": ["crystal-shim/ui/styles.css"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "build", "coverage"]
+}

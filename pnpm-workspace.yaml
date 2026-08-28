@@ -1,0 +1,7 @@
+# Not a workspace — this repo is a single Crystal One sub-application that will be
+# copied into apps/assessment-engine/ in the platform monorepo. This file exists
+# only to approve install scripts, which pnpm blocks by default.
+allowBuilds:
+  # esbuild fetches its platform-native binary in a postinstall step and cannot
+  # work without it. Required by tsx (runs our TS server and CLIs) and Vite.
+  esbuild: true

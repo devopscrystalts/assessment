@@ -1,0 +1,27 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "..",
+    "outDir": "./dist",
+    "declaration": false,
+    "sourceMap": true,
+    "baseUrl": ".."
+  },
+  "include": [
+    "src/**/*",
+    "../shared/src/**/*",
+    /* Only the server-side shim. The React parts (*.tsx) need DOM and JSX and
+       belong to the client build; including them here fails with a wall of
+       "cannot use JSX" errors that have nothing to do with the server. */
+    "../crystal-shim/auth/server.ts",
+    "../crystal-shim/auth/types.ts",
+    "../crystal-shim/auth/dev-users.ts",
+    "../crystal-shim/auth/dev-token.ts",
+    "../crystal-shim/db/**/*"
+  ],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+}

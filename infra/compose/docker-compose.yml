@@ -1,0 +1,102 @@
+name: crystal-one
+
+# Local development stack for the Crystal One platform.
+#
+# This mirrors production's shape: ONE PostgreSQL instance, ONE database
+# (crystal_one), one schema per application. It is deliberately not scoped to
+# the Assessment Engine alone — the Quiz Engine, built in a sibling repository,
+# is expected to connect to this same instance with schema `quiz`.
+#
+# Running two isolated databases would let the two applications drift apart in
+# exactly the way integration day punishes.
+#
+#   cp .env.example .env && npm run docker:up
+
+services:
+  postgres:
+    # PostgreSQL 16 — matches the self-managed EC2 server (DATABASE.md §1).
+    # The pgvector image is stock PG16 plus the vector extension; pgvector is
+    # optional here (AWS Rekognition is the default vision adapter) but keeps
+    # the self-hosted face-matching path testable.
+    image: pgvector/pgvector:pg16
+    container_name: crystal-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crystal_admin
+      POSTGRES_PASSWORD: crystal_dev_password
+      POSTGRES_DB: crystal_one
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8'
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Runs once, on first volume creation, in filename order.
+      - ./init/10-extensions.sql:/docker-entrypoint-initdb.d/10-extensions.sql:ro
+      - ./init/20-core-stub.sql:/docker-entrypoint-initdb.d/20-core-stub.sql:ro
+      - ./init/30-app-roles.sql:/docker-entrypoint-initdb.d/30-app-roles.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U crystal_admin -d crystal_one']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: crystal-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy noeviction
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible storage for recordings and question media. Stands in for AWS
+  # S3 (ap-south-1) in production; the same StorageProvider adapter drives both.
+  minio:
+    image: minio/minio:latest
+    container_name: crystal-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: crystal_minio_admin
+      MINIO_ROOT_PASSWORD: crystal_minio_password
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: crystal-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 crystal_minio_admin crystal_minio_password &&
+      mc mb --ignore-existing local/assessment-recordings &&
+      mc version enable local/assessment-recordings &&
+      echo 'MinIO ready: bucket assessment-recordings created with versioning'
+      "
+    restart: 'no'
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

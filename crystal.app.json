@@ -1,0 +1,111 @@
+{
+  "$schema": "./Crystal One - Integration Kit/crystal-app.schema.json",
+  "key": "assessment-engine",
+  "name": "Assessment Engine",
+  "description": "AI-proctored assessments and oral vivas that validate practical competency and update the Skill Matrix.",
+  "icon": "ClipboardCheck",
+  "accent": "cyan",
+  "version": "0.1.0",
+
+  "basePath": "/assessment-engine",
+  "apiPrefix": "/api/assessment",
+  "dbSchema": "assessment",
+  "devPort": 4005,
+  "devClientPort": 5178,
+  "sortOrder": 50,
+
+  "permissions": [
+    { "key": "assessment.assessment.read", "description": "See the assessments available to you" },
+    { "key": "assessment.assessment.create", "description": "Create a new assessment" },
+    { "key": "assessment.assessment.update", "description": "Edit an assessment, its sections and settings" },
+    { "key": "assessment.assessment.delete", "description": "Delete an assessment" },
+    { "key": "assessment.assessment.publish", "description": "Publish an assessment so it can be attempted" },
+
+    { "key": "assessment.question.read", "description": "View the assessment question bank" },
+    { "key": "assessment.question.create", "description": "Author an assessment question" },
+    { "key": "assessment.question.update", "description": "Edit an existing question" },
+    { "key": "assessment.question.delete", "description": "Delete a question" },
+    { "key": "assessment.question.generate", "description": "Use AI to draft questions from supplied material" },
+
+    { "key": "assessment.attempt.take", "description": "Sit a proctored assessment" },
+    { "key": "assessment.attempt.read", "description": "View your own assessment attempts and results" },
+    { "key": "assessment.attempt.read_all", "description": "View assessment attempts and results for everyone" },
+    { "key": "assessment.attempt.update", "description": "Void, reopen or extend an attempt" },
+    { "key": "assessment.attempt.export", "description": "Export assessment results" },
+
+    { "key": "assessment.batch.read", "description": "View scheduled assessment batches" },
+    { "key": "assessment.batch.create", "description": "Schedule a batch and set its concurrent seat limit" },
+    { "key": "assessment.batch.update", "description": "Change a batch's schedule, seats or cost budget" },
+
+    { "key": "assessment.proctoring.read", "description": "View proctoring events and integrity reports" },
+    { "key": "assessment.proctoring.monitor", "description": "Monitor assessments live and raise flags" },
+    { "key": "assessment.proctoring.manage", "description": "Configure proctoring profiles and thresholds" },
+    { "key": "assessment.recording.read", "description": "Play back assessment recordings" },
+
+    { "key": "assessment.review.read", "description": "View the SME review queue" },
+    { "key": "assessment.review.validate", "description": "Review and score submitted work, overriding AI scores" },
+
+    { "key": "assessment.provider.manage", "description": "Configure AI and voice providers" },
+    { "key": "assessment.usage.read", "description": "View AI and infrastructure usage and cost" }
+  ],
+
+  "rolePermissions": {
+    "trainee": [
+      "assessment.assessment.read",
+      "assessment.attempt.take",
+      "assessment.attempt.read"
+    ],
+    "employee": [
+      "assessment.assessment.read",
+      "assessment.attempt.take",
+      "assessment.attempt.read"
+    ],
+    "manager": [
+      "assessment.assessment.read",
+      "assessment.attempt.read",
+      "assessment.batch.read",
+      "assessment.proctoring.read",
+      "assessment.review.read",
+      "assessment.review.validate"
+    ],
+    "capability_office": [
+      "assessment.assessment.read",
+      "assessment.assessment.create",
+      "assessment.assessment.update",
+      "assessment.assessment.delete",
+      "assessment.assessment.publish",
+      "assessment.question.read",
+      "assessment.question.create",
+      "assessment.question.update",
+      "assessment.question.delete",
+      "assessment.question.generate",
+      "assessment.attempt.read_all",
+      "assessment.attempt.update",
+      "assessment.attempt.export",
+      "assessment.batch.read",
+      "assessment.batch.create",
+      "assessment.batch.update",
+      "assessment.proctoring.read",
+      "assessment.proctoring.monitor",
+      "assessment.proctoring.manage",
+      "assessment.recording.read",
+      "assessment.review.read",
+      "assessment.review.validate",
+      "assessment.usage.read"
+    ],
+    "leadership": [
+      "assessment.assessment.read",
+      "assessment.question.read",
+      "assessment.attempt.read_all",
+      "assessment.attempt.export",
+      "assessment.batch.read",
+      "assessment.proctoring.read",
+      "assessment.recording.read",
+      "assessment.review.read",
+      "assessment.review.validate",
+      "assessment.usage.read"
+    ]
+  },
+
+  "defaultRoles": ["trainee", "employee", "manager", "capability_office", "leadership"]
+}

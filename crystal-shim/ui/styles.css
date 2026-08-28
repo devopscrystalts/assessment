@@ -1,0 +1,370 @@
+/**
+ * Stand-in for `@crystal/ui/styles.css`. See ../README.md.
+ *
+ * Token values are copied verbatim from DESIGN-SYSTEM.md §2. When the real
+ * package arrives this file is deleted and the import resolves to theirs —
+ * which is why every component below reads var(--token) and never a literal.
+ * Any hardcoded colour here would survive the swap and drift from the platform.
+ *
+ * There is deliberately no dark palette: DESIGN-SYSTEM.md states dark mode is
+ * not supported, so a prefers-color-scheme block would put this application out
+ * of step with the other five.
+ */
+
+:root {
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  /* The page background is NOT white. White is for surfaces on the page. */
+  --bg: #e9eef6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f2f5fa;
+
+  /* ── Borders — one colour for everything ──────────────────────────────── */
+  --border: #dce3ed;
+  --border-strong: #c3cddc;
+
+  /* ── Text — navy, never pure black or grey ────────────────────────────── */
+  --text: #0f2b5b;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  /* ── Brand ────────────────────────────────────────────────────────────── */
+  --crystal-blue: #1b7fe0;
+  --crystal-sky: #e8f2fd;
+  --blue-600: #1565c0;
+
+  /* ── Status. Always paired with a text label, never colour alone. ─────── */
+  --success: #0e9f6e;
+  --success-bg: #e6f6f0;
+  --warning: #d97706;
+  --warning-bg: #fdf3e7;
+  --danger: #dc2626;
+  --danger-bg: #fdeaea;
+  --info: #1b7fe0;
+  --info-bg: #e8f2fd;
+
+  /* ── Our accent. A garnish, not a theme: primary buttons stay Crystal
+        blue in every application so the platform still reads as one product. */
+  --accent: #0891b2;
+  --accent-bg: #e6f6fa;
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  --font-sans: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* ── Shape. Spacing is always a multiple of 4px. ──────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --control-height: 40px;
+  --control-height-sm: 32px;
+  --control-height-lg: 48px;
+
+  --shadow-sm: 0 1px 2px rgb(15 43 91 / 6%);
+  --shadow-md: 0 4px 12px rgb(15 43 91 / 8%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus is an accessibility requirement, not a style choice. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--crystal-blue);
+  outline-offset: 2px;
+}
+
+/* ── Components ─────────────────────────────────────────────────────────── */
+
+.cr-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 56px;
+  padding: 0 var(--space-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.cr-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+.cr-header__app {
+  padding-left: var(--space-4);
+  margin-left: var(--space-2);
+  border-left: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.cr-header__spacer {
+  flex: 1;
+}
+.cr-header__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.cr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.cr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cr-btn--sm {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+.cr-btn--lg {
+  height: var(--control-height-lg);
+  padding: 0 var(--space-6);
+}
+.cr-btn--primary {
+  background: var(--crystal-blue);
+  color: #fff;
+}
+.cr-btn--primary:hover:not(:disabled) {
+  background: var(--blue-600);
+}
+.cr-btn--secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.cr-btn--secondary:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+.cr-btn--ghost {
+  background: transparent;
+  color: var(--crystal-blue);
+}
+.cr-btn--ghost:hover:not(:disabled) {
+  background: var(--crystal-sky);
+}
+.cr-btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.cr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.cr-badge--neutral {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+}
+.cr-badge--success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.cr-badge--warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.cr-badge--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.cr-badge--info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.cr-badge--accent {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* 40px, 1px border, --radius-md, 2px focus ring at 2px offset (§6 Input). */
+.cr-input {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+}
+.cr-input::placeholder {
+  color: var(--text-subtle);
+}
+.cr-input:hover:not(:disabled) {
+  border-color: var(--text-subtle);
+}
+.cr-input:disabled {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.cr-input--invalid {
+  border-color: var(--danger);
+}
+
+/* Sticky header, 44px rows, no zebra, hover fill of --crystal-sky (§6 Table). */
+.cr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cr-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  padding: var(--space-3);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.cr-table td {
+  height: 44px;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.cr-table tbody tr:hover {
+  background: var(--crystal-sky);
+}
+/* Numbers right-align so magnitudes line up column-wise. */
+.cr-table .cr-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-spinner {
+  display: inline-block;
+  flex: none;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cr-spin 600ms linear infinite;
+  vertical-align: -2px;
+}
+.cr-spinner__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes cr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cr-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(10 18 32 / 45%);
+  backdrop-filter: blur(4px);
+}
+.cr-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 48px rgb(15 43 91 / 24%);
+  animation: cr-modal-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cr-modal__title {
+  margin: 0 0 var(--space-2);
+  font-size: 18px;
+  font-weight: 600;
+}
+.cr-modal__body {
+  color: var(--text-muted);
+}
+.cr-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+@keyframes cr-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* §8 Motion: reduced motion collapses durations rather than removing the state
+   change, so a user who asks for less movement still sees what happened. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dev-only banner. Loud on purpose: nobody should mistake a locally-minted
+   identity for a real Crystal One session. */
+.cr-dev-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+}

@@ -1,0 +1,344 @@
+/**
+ * Exam runner.
+ *
+ * The visual brief is calm. A candidate is already under time pressure, so the
+ * screen contributes none of its own: one accent, generous line length, and no
+ * colour that escalates until it means something. The clock only turns amber in
+ * the last five minutes — a timer that is red for an hour teaches people to
+ * ignore red.
+ */
+
+.exam {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* ── Top bar ────────────────────────────────────────────────────────────── */
+
+.exambar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.exambar--critical {
+  background: var(--warning-bg);
+  border-bottom-color: var(--warning);
+}
+
+.exambar__left {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.exambar__label {
+  color: var(--text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.exambar__clock {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.exambar--critical .exambar__clock {
+  color: var(--warning);
+}
+.exambar__warning {
+  margin: 0;
+  color: var(--warning);
+  font-weight: 600;
+  font-size: 13px;
+}
+.exambar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.saveflag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.saveflag__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+}
+.saveflag--saved .saveflag__dot {
+  background: var(--success);
+}
+.saveflag--pending .saveflag__dot {
+  background: var(--warning);
+}
+.saveflag--error {
+  color: var(--danger);
+}
+.saveflag--error .saveflag__dot {
+  background: var(--danger);
+}
+
+.exam__alert {
+  max-width: 1180px;
+  margin: var(--space-4) auto 0;
+  padding: 0 var(--space-6);
+}
+
+/* ── Two-column body ────────────────────────────────────────────────────── */
+
+.exam__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--space-6);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .exam__body {
+    grid-template-columns: 1fr;
+  }
+  /* The palette leads on a narrow screen: it is navigation, and burying it
+     under a long answer makes it unreachable without scrolling twice. */
+  .exam__side {
+    order: -1;
+  }
+}
+
+.exam__side {
+  position: sticky;
+  top: 84px;
+}
+/* The self-view is a fixed panel in the bottom-right corner, so the one thing
+   that could ever run underneath it is a palette long enough to reach the foot
+   of the viewport. Capped, rather than left to chance on a paper with sixty
+   questions — a candidate must never have to guess whether a numbered cell is
+   hidden behind their own face. */
+.exam--watched .exam__side {
+  max-height: calc(100vh - 84px - 236px);
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .exam--watched .exam__side {
+    max-height: none;
+    overflow: visible;
+  }
+}
+.exam__submit {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.exam__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.exam__nav > :last-child {
+  margin-left: auto;
+}
+
+/* ── Question ───────────────────────────────────────────────────────────── */
+
+.qhead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.qhead__section {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.qhead__title {
+  margin: var(--space-1) 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.qhead__marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* ~70 characters is the comfortable reading measure; a prompt running the full
+   width of a 1200px card is markedly harder to read under pressure. */
+.qprompt {
+  max-width: 68ch;
+  margin: var(--space-5) 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.answer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.answer__legend {
+  padding: 0;
+  margin-bottom: var(--space-3);
+  color: var(--text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.answer--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.answer--pair .answer__legend {
+  grid-column: 1 / -1;
+}
+.answer--pair .choice + .choice {
+  margin-top: 0;
+}
+.answer__count {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  text-align: right;
+}
+
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.match__row {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(160px, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+.match__left {
+  font-weight: 500;
+}
+.match__arrow {
+  color: var(--text-subtle);
+}
+.match__select {
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+}
+
+/* ── Progress and palette ───────────────────────────────────────────────── */
+
+.progress {
+  height: 6px;
+  margin: var(--space-3) 0 var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress__fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: var(--space-2);
+}
+.palette__cell {
+  position: relative;
+  height: 38px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.palette__cell:hover {
+  border-color: var(--crystal-blue);
+}
+.palette__cell--done {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* A corner wedge, not a colour swap: a flagged question can also be answered,
+   and one cell has to be able to say both at once. */
+.palette__cell--flag::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  border-width: 0 10px 10px 0;
+  border-style: solid;
+  border-color: transparent var(--warning) transparent transparent;
+  border-top-right-radius: var(--radius-md);
+}
+.palette__cell--current {
+  border-color: var(--crystal-blue);
+  color: var(--crystal-blue);
+  box-shadow: inset 0 0 0 1px var(--crystal-blue);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.legend__swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface);
+}
+.legend__swatch--done {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.legend__swatch--flag {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+}

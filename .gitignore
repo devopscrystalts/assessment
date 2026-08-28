@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vite/
+
+# Environment — never commit real secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+logs/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local infra state
+infra/compose/data/
+minio-data/
+postgres-data/
+
+# Test artifacts
+.vitest/
+playwright-report/
+
+# Media captured during local proctoring tests — can contain real faces/voices.
+# Never let recordings reach version control.
+tmp/
+uploads/
+recordings/
+*.webm
+*.mp4
+*.wav
+
+# MediaPipe runtime and face model, ~45 MB, fetched by `npm run setup:proctoring`.
+# The WASM is copied out of node_modules and the model from a stable public URL,
+# so both are reproducible. Proctoring degrades to browser-only signals — and
+# records that it degraded — when they are absent.
+client/public/mediapipe/

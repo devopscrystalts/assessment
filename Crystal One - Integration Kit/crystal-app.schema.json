@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://one.crystalts.com/schemas/crystal-app.schema.json",
+  "title": "Crystal One application manifest",
+  "description": "Declares a sub-application to Crystal One. Place at apps/<key>/crystal.app.json. Loaded into the registry by `npm run app:register -- <key>`. See docs/INTEGRATION.md §6.",
+  "type": "object",
+  "required": ["key", "name", "description", "icon", "basePath"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "minLength": 2,
+      "maxLength": 60,
+      "description": "Unique, permanent kebab-case identifier. Must match the folder name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "Dashboard card title."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Dashboard card body. One clear sentence."
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "A Lucide icon name from APP_ICONS in @crystal/ui. Unknown names fall back to a generic grid."
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["blue", "emerald", "violet", "amber", "cyan", "rose", "slate"],
+      "default": "blue",
+      "description": "Card accent colour."
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "Manifest version, for detecting a stale registration."
+    },
+
+    "basePath": {
+      "type": "string",
+      "pattern": "^/[a-z0-9-]+$",
+      "description": "Where the SPA mounts. Must be exactly /<key>."
+    },
+    "apiPrefix": {
+      "type": "string",
+      "pattern": "^/api/[a-z0-9-]+$",
+      "description": "API route prefix. Must be unique across the platform — nginx routes on it."
+    },
+    "dbSchema": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 63,
+      "description": "The one PostgreSQL schema this application owns."
+    },
+    "devPort": {
+      "type": "integer",
+      "minimum": 3000,
+      "maximum": 65535,
+      "description": "Server port in local development. Must be unique — see the allocation table in docs/INTEGRATION.md §6."
+    },
+    "devClientPort": {
+      "type": "integer",
+      "minimum": 3000,
+      "maximum": 65535,
+      "description": "Vite dev server port."
+    },
+    "sortOrder": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999,
+      "default": 100,
+      "description": "Dashboard card ordering. Lower appears first."
+    },
+
+    "permissions": {
+      "type": "array",
+      "description": "Every permission this application enforces. Upserted into core.permissions.",
+      "items": {
+        "type": "object",
+        "required": ["key", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+            "description": "<app>.<resource>.<action>. Once released, never rename — renaming silently revokes access."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Shown in the permission matrix. Write it for a non-developer."
+          }
+        }
+      }
+    },
+
+    "rolePermissions": {
+      "type": "object",
+      "description": "Suggested grants, applied on FIRST registration only. Re-running the registration script never overwrites what an administrator has since configured.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+
+    "defaultRoles": {
+      "type": "array",
+      "description": "Roles granted access on FIRST registration only. An application not listed here is visible to nobody until an administrator grants it.",
+      "items": {
+        "type": "string",
+        "enum": ["super_admin", "admin", "manager", "sme", "employee", "trainee"]
+      }
+    }
+  }
+}

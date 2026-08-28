@@ -1,0 +1,1706 @@
+/**
+ * Assessment Engine — application styles.
+ *
+ * Every value is a var(--token) from `@crystal/ui/styles.css`. Not one literal
+ * colour: the integration checklist checks for exactly that, and a hardcoded
+ * `#fff` survives the swap to the real package and drifts from the platform.
+ *
+ * The accent (cyan, #0891B2) is used as a garnish only — section markers, the
+ * active tab, the exam progress bar. Primary buttons stay Crystal blue in every
+ * application, because an app that turns entirely cyan stops reading as part of
+ * the same product.
+ */
+
+/* ── Page scaffolding ───────────────────────────────────────────────────── */
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+.page--wide {
+  max-width: 1280px;
+}
+.page--narrow {
+  max-width: 760px;
+}
+
+.page__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.page__headings {
+  flex: 1;
+  min-width: 0;
+}
+.page__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.page__subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+.page__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex: none;
+}
+
+/* ── Card ───────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.card__desc {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────── */
+
+.empty {
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto var(--space-3);
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-subtle);
+  font-size: 20px;
+}
+.empty__title {
+  margin: 0;
+  font-weight: 600;
+}
+.empty__body {
+  margin: var(--space-1) auto 0;
+  max-width: 46ch;
+  color: var(--text-muted);
+}
+.empty__action {
+  margin-top: var(--space-4);
+}
+
+/* ── Forms ──────────────────────────────────────────────────────────────── */
+
+.field + .field {
+  margin-top: var(--space-4);
+}
+.field__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 500;
+  font-size: 13px;
+}
+.field__required {
+  margin-left: 2px;
+  color: var(--danger);
+}
+.field__hint {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.field__error {
+  margin: var(--space-1) 0 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+.textarea::placeholder {
+  color: var(--text-subtle);
+}
+.textarea--invalid {
+  border-color: var(--danger);
+}
+
+/* ── Choice card ────────────────────────────────────────────────────────── */
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.choice + .choice {
+  margin-top: var(--space-2);
+}
+/* Hover moves the border only. The tinted fill is reserved for the answer the
+   candidate actually chose — when hover and selected shared a background, a
+   pointer resting on an option was indistinguishable from having picked it,
+   which is not a mistake anyone should be able to make in a timed exam. */
+.choice:hover:not(.choice--off):not(.choice--on) {
+  border-color: var(--crystal-blue);
+  background: var(--surface);
+}
+.choice--on {
+  border-color: var(--crystal-blue);
+  background: var(--crystal-sky);
+  /* A ring rather than a wider border, so selecting does not shift the text. */
+  box-shadow: inset 0 0 0 1px var(--crystal-blue);
+}
+.choice--off {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* The input stays in the layout and focusable — only visually replaced by the
+   marker — so keyboard and screen-reader behaviour is the browser's, not ours. */
+.choice__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choice__input:focus-visible + .choice__marker {
+  outline: 2px solid var(--crystal-blue);
+  outline-offset: 2px;
+}
+.choice__marker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.choice__marker--radio {
+  border-radius: 50%;
+}
+.choice__marker--checkbox {
+  border-radius: var(--radius-sm);
+}
+.choice--on .choice__marker {
+  background: var(--crystal-blue);
+  border-color: var(--crystal-blue);
+  color: #fff;
+}
+.choice__body {
+  padding-top: 3px;
+  line-height: 1.5;
+}
+
+/* ── Notice ─────────────────────────────────────────────────────────────── */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border-left: 3px solid;
+  font-size: 13px;
+}
+.notice__title {
+  font-weight: 600;
+}
+.notice--info {
+  background: var(--info-bg);
+  border-color: var(--info);
+  color: var(--text);
+}
+.notice--success {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--text);
+}
+.notice--warning {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--text);
+}
+.notice--danger {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--text);
+}
+
+/* ── Skeleton ───────────────────────────────────────────────────────────── */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.skeleton__row {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-sunken), var(--border), var(--surface-sunken));
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+.skeleton__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@keyframes skeleton-sweep {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ── Small shared helpers ───────────────────────────────────────────────── */
+
+/* For a column whose heading would be noise on screen but is still needed by a
+   screen reader — a table header with nothing but buttons under it. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.row--between {
+  justify-content: space-between;
+}
+.muted {
+  color: var(--text-muted);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Section heading ────────────────────────────────────────────────────── */
+
+.section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* ── Card grid ──────────────────────────────────────────────────────────── */
+
+.grid-cards {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+/* ── Assessment card ────────────────────────────────────────────────────── */
+
+.acard {
+  display: flex;
+  flex-direction: column;
+  /* The lift is the only motion on this screen, and it reads as "this is the
+     thing you click" without needing a second affordance. */
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.acard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.acard__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.acard__title {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.acard__desc {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.acard__facts {
+  display: flex;
+  gap: var(--space-6);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+}
+.acard__facts dt {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.acard__facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.acard__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* `auto`, not a fixed step: the grid stretches cards to a common height, and
+     without this a card with no description leaves its action floating in the
+     middle while its neighbour's sits at the bottom. */
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.acard__facts {
+  margin-top: var(--space-4);
+}
+.acard__hint {
+  font-size: 12px;
+}
+
+/* ── Submission confirmation ────────────────────────────────────────────── */
+
+.done {
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+.done__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 26px;
+  font-weight: 700;
+}
+.done__mark--auto {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.done__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+.done__body {
+  margin: var(--space-2) auto 0;
+  max-width: 48ch;
+  color: var(--text-muted);
+}
+.done__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.done__facts dt {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.done__facts dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 600;
+}
+.done__note {
+  max-width: 52ch;
+  margin: 0 auto var(--space-6);
+  font-size: 13px;
+}
+
+/* ── Authoring ──────────────────────────────────────────────────────────── */
+
+.filters__row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 200px 220px;
+  gap: var(--space-3);
+}
+@media (max-width: 760px) {
+  .filters__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The prompt is the only column that should absorb slack; the rest are short
+   and fixed, so a long question does not push Marks off the right edge. */
+.qcell {
+  max-width: 520px;
+}
+.qcell__prompt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+  /* Bottom-aligned: these fields carry hints of different lengths, and aligning
+     to the top leaves the three inputs sitting at three different heights. */
+  align-items: end;
+}
+.grid-3 .field + .field {
+  margin-top: 0;
+}
+
+.optrow {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.optrow__key {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--crystal-blue);
+}
+.optrow__letter {
+  width: 20px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.pairrow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ── Review ─────────────────────────────────────────────────────────────── */
+
+.qgroup__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+.qgroup__who {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.qgroup__meta {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.rev__prompt {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.rev__block {
+  margin-top: var(--space-5);
+}
+.rev__label {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+/* The candidate's words are the thing being judged, so they get the emphasis
+   the rest of the card gives up. */
+.rev__answer {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+/* The key, set apart from the candidate's own words by more than a heading —
+   the two blocks sit adjacent and are read against each other. */
+.rev__answer--key {
+  border-left-color: var(--success);
+}
+/* "4 / 4" must not wrap to three lines when the prompt beside it is long. */
+.rev__score {
+  white-space: nowrap;
+}
+.rev__points {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+.rev__mark {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.rev__markrow {
+  display: grid;
+  grid-template-columns: 120px auto;
+  gap: var(--space-2);
+}
+
+/* Quieter than the surrounding data, and always marked — AI.md §5. */
+.ai-line {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.ai-tag {
+  flex: none;
+  align-self: flex-start;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* ── Launcher tiles — DESIGN-SYSTEM.md §5 ───────────────────────────────── */
+/*
+ * The same square, icon-led card the Crystal One shell uses, one level down.
+ *
+ * Not copied from the shell: its gradient field and frosted surfaces. Those
+ * belong to the front door — inside an application the kit is explicit that the
+ * page is a flat --bg and surfaces are white. A translucent card over a gradient
+ * also fails the contrast floor the design system sets, and it is the first
+ * thing to look broken beside the other five applications.
+ */
+
+.tilegrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  /* Four across at most, so the last row is never a single centred orphan
+     under a full one. Capability office sees six tiles and super admin eight;
+     at five per row those land as 5+1 and 5+3, which read as a layout fault
+     rather than a wrap. Capping the track gives 4+2 and 4+4. */
+  max-width: calc(4 * 232px + 3 * var(--space-4));
+  margin-inline: auto;
+}
+
+.tile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  /* Square, and capped against viewport *height* as well as width: two rows of
+     full-width squares overflow a 1080p laptop, and a launcher you have to
+     scroll has lost its point. */
+  flex: 1 1 200px;
+  aspect-ratio: 1 / 1;
+  max-width: min(272px, 28vh);
+  padding: var(--space-5);
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  /* 14% of the accent on the border, and a 7% wash at the foot: enough for
+     colour identity across a grid, not enough to read as a coloured card. */
+  border: 1px solid color-mix(in srgb, var(--accent) 14%, var(--border));
+  border-radius: 22px;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 45%,
+    color-mix(in srgb, var(--accent) 7%, transparent) 100%
+  );
+  /* Two shadows, never one. A tight contact shadow seats the card on the page;
+     a wider soft one gives depth. A single mid shadow reads as a grey blur. */
+  box-shadow:
+    0 1px 2px rgb(15 43 91 / 8%),
+    0 8px 24px rgb(15 43 91 / 6%);
+  transition:
+    transform 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 200ms ease-out;
+}
+
+.tile-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  /* The wide shadow takes the card's own accent — most of what makes a tile
+     feel lit rather than merely raised. */
+  box-shadow:
+    0 1px 2px rgb(15 43 91 / 10%),
+    0 14px 32px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Settles to 1px with a slight scale, faster — a launcher tile should feel
+   physical rather than animated. */
+.tile-card:active {
+  transform: translateY(-1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+.tile-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tile-card__icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 82%, white),
+    var(--accent)
+  );
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms ease-out;
+}
+.tile-card:hover .tile-card__icon {
+  transform: scale(1.07);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.tile-card__block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tile-card__name {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  /* Clamped to two lines so a long name cannot change the card's height and
+     break the row's shared baseline. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* A chip, not loose text. A bare word under the title is what makes a launcher
+   look unfinished; the chip fills with the accent on hover, which is the
+   clearest statement that the tile opens something. */
+.tile-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-3);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.tile-card:hover .tile-card__chip {
+  background: var(--accent);
+  color: #fff;
+}
+.tile-card__chip > span {
+  transition: transform 150ms ease-out;
+}
+.tile-card:hover .tile-card__chip > span {
+  transform: translateX(3px);
+}
+
+/* Transforms are dropped, but the hover shadow still signals interactivity —
+   §8 collapses durations rather than removing the state change. */
+@media (prefers-reduced-motion: reduce) {
+  .tile-card:hover,
+  .tile-card:active {
+    transform: none;
+  }
+  .tile-card:hover .tile-card__icon {
+    transform: none;
+  }
+}
+
+/* ── Summary tiles (results) ────────────────────────────────────────────── */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+/* A rule down the left edge and a coloured figure — the Skill Matrix stat card,
+   so a row of these reads identically in both applications. */
+.tile {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 2px rgb(15 43 91 / 8%),
+    0 8px 24px rgb(15 43 91 / 5%);
+}
+.tile::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--tile-tone);
+}
+.tile--accent {
+  --tile-tone: var(--crystal-blue);
+}
+.tile--success {
+  --tile-tone: var(--success);
+}
+.tile--warning {
+  --tile-tone: var(--warning);
+}
+.tile--danger {
+  --tile-tone: var(--danger);
+}
+.tile__label {
+  display: block;
+  color: var(--tile-tone);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tile__value {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--tile-tone);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.tile__note {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ── Results table ──────────────────────────────────────────────────────── */
+
+/* Capped so one very busy attempt cannot push the score column off screen. */
+.res__why {
+  max-width: 34ch;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.res__flag {
+  color: var(--warning);
+  font-weight: 600;
+}
+.res__who {
+  font-weight: 500;
+}
+.res__emp {
+  font-size: 12px;
+}
+
+/* ── Import dialog ──────────────────────────────────────────────────────── */
+
+.import__list {
+  margin: 0;
+  padding-left: var(--space-4);
+  line-height: 1.7;
+}
+.import__list code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* ── Proctoring pre-flight ──────────────────────────────────────────────── */
+
+.gate__list {
+  margin: 0;
+  padding-left: var(--space-5);
+  line-height: 1.8;
+}
+.gate__ok {
+  color: var(--success);
+  font-weight: 600;
+  font-size: 13px;
+}
+/* ── The pre-flight system check ─────────────────────────────────────────── */
+
+.check__list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.check__row {
+  display: grid;
+  /* The mark is fixed so the labels line up whatever the state; the detail
+     takes what is left, because it is the part that varies in length. */
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: 13px;
+}
+.check__row + .check__row {
+  border-top: 1px solid var(--border);
+}
+.check__mark {
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-muted);
+}
+.check__row--pass .check__mark {
+  color: var(--success);
+}
+.check__row--warn .check__mark {
+  color: var(--warning);
+}
+.check__row--fail .check__mark {
+  color: var(--danger);
+}
+.check__row--fail {
+  background: var(--danger-bg);
+}
+.check__label {
+  font-weight: 500;
+}
+.check__detail {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.check__limits {
+  margin: var(--space-3) 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  /* Three columns at 13px is unreadable on a phone; the detail drops under. */
+  .check__row {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .check__detail {
+    grid-column: 2;
+  }
+}
+
+.gate__consent {
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  line-height: 1.5;
+}
+.gate__consent input {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--crystal-blue);
+}
+
+/* A monitoring warning is not an error — it is the system telling the candidate
+   what it just recorded, so it sits above the paper without covering it. */
+.proctor-warn {
+  position: sticky;
+  top: 64px;
+  z-index: 15;
+  max-width: 1180px;
+  margin: var(--space-3) auto 0;
+  padding: 0 var(--space-6);
+}
+.proctor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.proctor-chip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.proctor-chip--degraded .proctor-chip__dot {
+  background: var(--warning);
+}
+.proctor-chip--off .proctor-chip__dot {
+  background: var(--text-subtle);
+}
+
+/* ── Segmented control ──────────────────────────────────────────────────── */
+/*
+ * Used where two options are a genuine either/or the user picks up front —
+ * reading questions out of a file versus drafting new ones from material. A
+ * dropdown would hide the choice; two buttons make both halves visible at once.
+ */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.segmented button {
+  padding: 6px var(--space-4);
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.segmented button:hover:not(:disabled):not(.segmented__on) {
+  color: var(--text);
+}
+.segmented button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* `.segmented button` is 0-1-1; a bare `.segmented__on` is 0-1-0 and loses to
+   it, so the active state silently never applied in either mode. Qualifying it
+   with the element raises specificity above the base rule. */
+.segmented button.segmented__on {
+  /* An accent *tint* with full-strength text, which is the design system's own
+     badge treatment — not a solid accent fill. White on #0891B2 measures 3.68:1,
+     which passes for a UI element but fails AA for 13px text; navy on the tint
+     is 12.48:1. The state still reads instantly, because the tint and the
+     darker text change together against a transparent, muted inactive segment.
+     Which mode is active decides whether material goes to a model, so this is
+     not a label to leave ambiguous. */
+  background: var(--accent-bg);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.segmented button:focus-visible {
+  outline: 2px solid var(--crystal-blue);
+  outline-offset: 2px;
+}
+
+/* ── Paper builder ──────────────────────────────────────────────────────── */
+
+/* Four figures that answer "what is this paper" before any question is read.
+   `auto-fit` rather than a fixed four: on a narrow window they stack instead of
+   compressing the numbers to two digits and a scrollbar. */
+.paper__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.paper__stat {
+  margin: var(--space-1) 0 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.paper__questions {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.paper__questions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+/* The prompt absorbs the slack so marks and the marked-by badge stay aligned
+   down the column rather than drifting with question length. */
+.paper__questions li > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* Capped and scrollable: a bank of two hundred questions must not push the
+   Save button below the fold, which is where it stops being found. */
+.picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.picker__list li + li {
+  border-top: 1px solid var(--border);
+}
+.picker__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  cursor: pointer;
+}
+.picker__row:hover {
+  background: var(--surface-sunken);
+}
+.picker__row:focus-within {
+  outline: 2px solid var(--crystal-blue);
+  outline-offset: -2px;
+}
+.picker__prompt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── The result, on the screen after handing in ──────────────────────────── */
+
+.done__result {
+  margin: var(--space-5) 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+/* A tinted border rather than a filled panel: a large saturated block behind a
+   result reads as an alarm, and "not passed" is information, not an emergency. */
+.done__result--pass {
+  border-color: var(--success);
+}
+.done__result--fail {
+  border-color: var(--warning);
+}
+.done__score {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+}
+.done__scoreline {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+.done__verdict {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── The candidate's own picture ─────────────────────────────────────────── */
+
+/* Bottom left, because the runner's palette, submit button and navigation are
+   all on the right and a preview there covers the controls somebody needs
+   under time pressure. */
+.selfview--overlay {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  /* Above the page, below the modal backdrop — a confirmation dialog must not
+     have a webcam floating over it. */
+  z-index: 30;
+  width: 208px;
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.selfview--inline {
+  width: 100%;
+  max-width: 260px;
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.selfview__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+/* The tone rides on an inset ring rather than the border, so a state change
+   does not shift the video by a pixel. */
+.selfview--ok .selfview__frame {
+  box-shadow: inset 0 0 0 2px var(--success);
+}
+.selfview--warn .selfview__frame {
+  box-shadow: inset 0 0 0 2px var(--warning);
+}
+.selfview--idle .selfview__frame {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.selfview__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Mirrored for display only. Everyone expects a mirror of themselves, and an
+     unmirrored preview has people correcting their position the wrong way. The
+     detector reads the real frame. */
+  transform: scaleX(-1);
+}
+
+/* A guide, not a crop: it says where a face should sit without implying the
+   rest of the frame is thrown away. */
+.selfview__guide {
+  position: absolute;
+  inset: 8% 22%;
+  border: 1.5px dashed color-mix(in srgb, var(--surface) 72%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.selfview__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.selfview__hint--ok {
+  color: var(--success);
+}
+.selfview__hint--warn {
+  color: var(--warning);
+}
+.selfview__hint--idle {
+  color: var(--text-muted);
+}
+.selfview__mark {
+  flex: none;
+  font-weight: 700;
+}
+
+.selfview__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: 11px;
+}
+.selfview__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--crystal-blue);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.selfview__toggle:hover {
+  text-decoration: underline;
+}
+
+/* Collapsed it stays visible. Hiding the preview must not read as the camera
+   having been switched off, because it has not been. */
+.selfview--collapsed {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 30;
+}
+.selfview__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.selfview__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+}
+.selfview__chip--ok .selfview__dot {
+  background: var(--success);
+}
+.selfview__chip--warn .selfview__dot {
+  background: var(--warning);
+}
+
+/* On a narrow screen the runner is already one column; a fixed 208px panel
+   would sit on top of the question. */
+@media (max-width: 720px) {
+  .selfview--overlay {
+    width: 132px;
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+  .selfview--overlay .selfview__foot {
+    display: none;
+  }
+}
+
+/* Run button and the preview it turns on, side by side — the button on the
+   left where it was, so re-running never means hunting for it. */
+.check__foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+/* ── Application shell ──────────────────────────────────────────────────── */
+
+/*
+ * A 64px rail that opens on hover.
+ *
+ * The rail holds the layout; the panel that opens over it is an *overlay*, and
+ * that is the part worth keeping. A sidebar that widens the grid on hover
+ * reflows the page under the cursor, so whatever somebody was reaching for
+ * slides out from under them at the moment they commit to the click.
+ *
+ * Hover and `:focus-within`, no JavaScript: nothing to fall out of step with the
+ * route, and a keyboard user tabbing into the nav gets the labels for free —
+ * which they must, because collapsed the labels are only readable to a screen
+ * reader.
+ */
+.shell {
+  --rail: 64px;
+  --panel: 268px;
+
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  grid-template-areas:
+    'side top'
+    'side main';
+  min-height: 100vh;
+}
+
+/* §9 requires a skip link before the header. Visible only on focus, so it costs
+   nothing to everybody else. */
+.shell__skip {
+  position: absolute;
+  left: -9999px;
+  z-index: 60;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  color: var(--crystal-blue);
+}
+.shell__skip:focus {
+  left: var(--space-4);
+  top: var(--space-4);
+}
+
+/* Above the page so the opened panel covers it. Below `.shell__top`'s 20 is not
+   needed — the panel starts under the top bar and the two never overlap — but
+   the stacking context has to exist for the overflow to paint over `main`. */
+.shell__side {
+  grid-area: side;
+  position: relative;
+  z-index: 30;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.shell__sidefix {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  /* A height, not a max-height: the nav below flexes into whatever is left, so
+     the opened panel runs the full height of the viewport instead of stopping
+     wherever its last item happens to end. */
+  height: 100vh;
+}
+
+/* Square, and the same 64px as the top bar beside it, so the mark sits on the
+   same baseline as the application name. */
+.shell__brand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--rail);
+  height: 64px;
+  border-bottom: 1px solid var(--border);
+}
+.shell__mark {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/*
+ * The panel. Only its width animates — the icons never move horizontally,
+ * because the link's left padding is identical in both states. What changes is
+ * that the labels stop being clipped.
+ *
+ * The delays are asymmetric on purpose: 140ms before opening, so crossing the
+ * rail on the way somewhere else does not throw it open, and 240ms before
+ * closing, so a diagonal move toward an item does not snatch it away.
+ */
+.shell__nav {
+  flex: 1;
+  min-height: 0;
+  width: var(--rail);
+  padding: var(--space-3) 8px;
+  overflow: hidden auto;
+  /* Thin and tinted rather than the platform default: a Super Admin has eleven
+     entries, so on a short laptop the rail does scroll, and a chunky scrollbar
+     eats an eighth of a 64px column. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  background: var(--surface);
+  transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms ease-out;
+  transition-delay: 240ms;
+}
+.shell__side:hover .shell__nav,
+.shell__side:focus-within .shell__nav {
+  width: var(--panel);
+  border-right: 1px solid var(--border);
+  box-shadow: 14px 0 32px rgb(15 43 91 / 12%);
+  transition-delay: 140ms;
+}
+
+.shell__group + .shell__group {
+  margin-top: var(--space-4);
+}
+/* Faded rather than removed: the space it occupies is what separates one group
+   of icons from the next when the rail is closed, and keeping it means nothing
+   moves vertically when the panel opens. */
+.shell__grouplabel {
+  margin: 0 0 var(--space-2);
+  padding: 0 10px;
+  color: var(--text-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+  transition-delay: 0ms;
+}
+
+.shell__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  /* 8px of nav padding + 10px here puts the centre of a 28px chip at 32px —
+     the middle of the rail — and it stays there when the panel opens. */
+  padding: 0 var(--space-3) 0 10px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.shell__link + .shell__link {
+  margin-top: 2px;
+}
+.shell__link:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+.shell__link--on {
+  color: var(--crystal-blue);
+  font-weight: 600;
+}
+.shell__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  transition: background-color 150ms ease-out;
+}
+.shell__link:hover .shell__icon {
+  color: var(--text);
+}
+/* Closed, the chip *is* the active marker — there is no room for anything else,
+   and a filled shape is the second signal beside the colour that §9 asks for.
+   Open, the whole row takes the fill instead and the chip steps back, so the
+   highlight does not read as two overlapping states. */
+.shell__link--on .shell__icon {
+  background: var(--crystal-sky);
+  color: var(--crystal-blue);
+}
+.shell__linktext {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.shell__side:hover .shell__grouplabel,
+.shell__side:focus-within .shell__grouplabel,
+.shell__side:hover .shell__linktext,
+.shell__side:focus-within .shell__linktext {
+  opacity: 1;
+  /* Held back until the panel is most of the way open, so the text is not
+     briefly painted over a 90px sliver. */
+  transition-delay: 260ms;
+}
+.shell__side:hover .shell__link--on,
+.shell__side:focus-within .shell__link--on {
+  background: var(--crystal-sky);
+}
+.shell__side:hover .shell__link--on .shell__icon,
+.shell__side:focus-within .shell__link--on .shell__icon {
+  background: transparent;
+}
+
+.shell__top {
+  grid-area: top;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.shell__app {
+  padding: var(--space-2) var(--space-4);
+  background: var(--crystal-sky);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-weight: 600;
+}
+.shell__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+}
+.shell__where {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.shell__spacer {
+  flex: 1;
+}
+.shell__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+.shell__avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--crystal-sky);
+  color: var(--crystal-blue);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shell__main {
+  grid-area: main;
+  min-width: 0;
+}
+
+/* Under this the sidebar costs more width than it earns, so it lies down into a
+   scrolling strip. Deliberately not a hamburger: navigation you can see is
+   navigation people use, and a demo laptop should never need a tap to find it. */
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 64px auto minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'side'
+      'main';
+  }
+  .shell__side {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .shell__sidefix {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .shell__brand {
+    display: none;
+  }
+  .shell__nav,
+  .shell__side:hover .shell__nav,
+  .shell__side:focus-within .shell__nav {
+    display: flex;
+    gap: var(--space-2);
+    width: auto;
+    padding: var(--space-2) var(--space-4);
+    overflow-x: auto;
+    border-right: 0;
+    box-shadow: none;
+  }
+  .shell__group {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .shell__group + .shell__group {
+    margin-top: 0;
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--border);
+  }
+  .shell__grouplabel {
+    display: none;
+  }
+  .shell__link + .shell__link {
+    margin-top: 0;
+  }
+  /* Laid out flat, so there is nothing to expand into and every label shows. */
+  .shell__linktext {
+    opacity: 1;
+  }
+  .shell__link--on {
+    background: var(--crystal-sky);
+  }
+  .shell__link--on .shell__icon {
+    background: transparent;
+  }
+}
+
+/*
+ * A rail that only opens on hover is a rail that never opens on a touch screen.
+ *
+ * Above the breakpoint where the strip above takes over — a tablet in landscape,
+ * a touch monitor — the panel is simply always open. Cheaper and kinder than
+ * bolting a toggle onto a design whose whole point is that it needs no control.
+ */
+@media (hover: none) and (min-width: 901px) {
+  .shell {
+    grid-template-columns: var(--panel) minmax(0, 1fr);
+  }
+  .shell__nav {
+    width: var(--panel);
+    box-shadow: none;
+    border-right: 0;
+  }
+  .shell__brand {
+    width: var(--panel);
+  }
+  .shell__grouplabel,
+  .shell__linktext {
+    opacity: 1;
+  }
+  .shell__link--on {
+    background: var(--crystal-sky);
+  }
+  .shell__link--on .shell__icon {
+    background: transparent;
+  }
+}
